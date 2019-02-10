@@ -4,7 +4,7 @@ Donate link: https://www.paypal.me/WalterPinem
 Tags: woocommerce, woocommerce whatsapp, whatsapp, chat, contact, product, whatsapp contact, whatsapp chat
 Requires at least: 4.1
 Tested up to: 5.0.3
-Stable tag: 0.0.1
+Stable tag: 0.0.2
 Requires PHP: 5.6
 License: GPLv3 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
@@ -66,9 +66,12 @@ You'll get answers to many of your questions on my [contact form](https://walter
 5. Output on the front-end: shortcode without GDPR checkbox - checked
 
 == Changelog ==
+= 0.0.2 - February 10, 2019 =
+* [Improvement] Strings corrected
+
 = 0.0.1 - February 8, 2019 =
 * Initial Release
 
 == Upgrade Notice ==
-= 0.0.1 - February 8, 2019 =
-* Initial Release
+= 0.0.2 - February 10, 2019 =
+* [Improvement] Strings corrected
