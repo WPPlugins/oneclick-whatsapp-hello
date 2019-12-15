@@ -5,7 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * @package     OneClick WhatsApp Hello
+ * @package     OneClick WP Hello
  * @author      Walter Pinem
  * @link        https://walterpinem.me
  * @link        https://www.seniberpikir.com/oneclick-whatsapp-hello-wordpress/
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 // Display error message if basic configuration is empty
 function wa_hello_check_number_empty(){
 	$phone = get_option('wa_hello_whatsapp_number');
-	$error = __( '<p><strong>WhatsApp Hello</strong> requires <strong> WhatsApp Number!</strong> <a href="?page=whatsapp-hello&tab=button_config"><strong>Click here</strong></a> to fill it.</p>', 'oneclick-whatsapp-hello' );
+	$error = __( '<p><strong>OneClick WP Hello</strong> requires <strong> WhatsApp Number!</strong> <a href="?page=whatsapp-hello&tab=button_config"><strong>Click here</strong></a> to fill it.</p>', 'oneclick-whatsapp-hello' );
 	
 	if ( $phone === '' ) {
 		printf( __( '<div class="error">%s</div>', 'oneclick-whatsapp-hello' ), $error );

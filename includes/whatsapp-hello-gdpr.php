@@ -5,7 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * @package     OneClick WhatsApp Hello
+ * @package     OneClick WP Hello
  * @author      Walter Pinem
  * @link        https://walterpinem.me
  * @link        https://www.seniberpikir.com/oneclick-whatsapp-hello-wordpress/

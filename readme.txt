@@ -1,10 +1,10 @@
-=== OneClick WhatsApp Hello ===
+=== OneClick WP Hello ===
 Contributors: walterpinem
 Donate link: https://www.paypal.me/WalterPinem
 Tags: woocommerce, woocommerce whatsapp, whatsapp, chat, contact, product, whatsapp contact, whatsapp chat
 Requires at least: 4.1
-Tested up to: 5.0.3
-Stable tag: 0.0.2
+Tested up to: 5.3.1
+Stable tag: 0.1.0
 Requires PHP: 5.6
 License: GPLv3 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
@@ -13,9 +13,9 @@ Make your audience contact you directly and easily on WhatsApp with a single cli
 
 == Description ==
 
-### Make your audience well-engaged with OneClick WhatsApp Hello
+### Make your audience well-engaged with OneClick WP Hello
 
-OneClick WhatsApp Hello will make it easier for your readers to contact you directly through WhatsApp with a single click using a custom shortcode or a floating button. Get connected with your audience is easier than ever!
+Formerly "OneClick WhatsApp Hello", OneClick WP Hello will make it easier for your readers to contact you directly through WhatsApp with a single click using a custom shortcode or a floating button. Get connected with your audience is easier than ever!
 
 > Want to see it live? [Try it yourself!](https://www.dequixote.com/shop/).
 
@@ -36,14 +36,14 @@ OneClick WhatsApp Hello will make it easier for your readers to contact you dire
 == Installation ==
 1. Make sure your site has WooCommerce installed and activated.
 2. Install and activate this plugin via dashboard or file manager.
-3. Begin configurating this plugin through OneClick WhatsApp Hello admin menu.
+3. Begin configurating this plugin through OneClick WP Hello admin menu.
 4. Complete the configuration and you're all set!
 
 == Frequently Asked Questions ==
 = Is it free to use? =
 Definitely free to use for unlimited sites! ;)
 
-= How to install and use OneClick WhatsApp Hello? =
+= How to install and use OneClick WP Hello? =
 1. Login to your WordPress admin dashboard.
 2. Install and activate this plugin via dashboard or file manager.
 3. Begin configurating this plugin through WhatsApp Hello admin menu.
@@ -66,6 +66,15 @@ You'll get answers to many of your questions on my [contact form](https://walter
 5. Output on the front-end: shortcode without GDPR checkbox - checked
 
 == Changelog ==
+= 0.1.0 - December 14, 2019 =
+* Complying to Copyright and Trademark Guidelines
+* Rebranded "OneClick WhatsApp Hello" to "OneClick WP Hello"
+* Code cleaned up
+
+= 0.0.3 - February 21, 2019 =
+* [Fix] Fixed issue when button is still clickable though the GDPR notice is unchecked
+* Compatibility with the latest WordPress version
+
 = 0.0.2 - February 10, 2019 =
 * [Improvement] Strings corrected
 
@@ -73,5 +82,7 @@ You'll get answers to many of your questions on my [contact form](https://walter
 * Initial Release
 
 == Upgrade Notice ==
-= 0.0.2 - February 10, 2019 =
-* [Improvement] Strings corrected
+= 0.1.0 - December 14, 2019 =
+* Complying to Copyright and Trademark Guidelines
+* Rebranded "OneClick WhatsApp Hello" to "OneClick WP Hello"
+* Code cleaned up

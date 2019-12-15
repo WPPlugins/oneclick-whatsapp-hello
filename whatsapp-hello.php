@@ -5,10 +5,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /* @wordpress-plugin
- * Plugin Name:       OneClick WhatsApp Hello
+ * Plugin Name:       OneClick WP Hello
  * Plugin URI:        https://www.seniberpikir.com/oneclick-whatsapp-hello-wordpress/
- * Description:       OneClick WhatsApp Hello will make it easier for your readers to contact you directly through WhatsApp with a single click using a custom shortcode or a floating button. Get connected with your audience is easier than ever!
- * Version:           0.0.3
+ * Description:       OneClick WP Hello will make it easier for your readers to contact you directly through WhatsApp with a single click using a custom shortcode or a floating button. Get connected with your audience is easier than ever!
+ * Version:           0.1.0
  * Author:            Walter Pinem
  * Author URI:        https://walterpinem.me/
  * Developer: 		  Walter Pinem | Seni Berpikir
@@ -19,11 +19,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * License URI:       http://www.gnu.org/licenses/gpl-3.0.html GNU General Public License v3.0
  * 
  * Requires at least: 4.1
- * Tested up to: 5.0.3
+ * Tested up to: 5.3.1
  * 
- * WC requires at least: 3.0.0
- * WC tested up to: 3.5.4
- *
  * Copyright: © 2019 Walter Pinem.
  * License: GNU General Public License v3.0
  * License URI: http://www.gnu.org/licenses/gpl-3.0.html

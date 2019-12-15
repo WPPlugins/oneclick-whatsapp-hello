@@ -5,7 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * @package     OneClick WhatsApp Hello
+ * @package     OneClick WP Hello
  * @author      Walter Pinem
  * @link        https://walterpinem.me
  * @link        https://www.seniberpikir.com/oneclick-whatsapp-hello-wordpress/
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 function wa_hello_add_admin_page() {
 
     // Generate WhatsApp Hello Admin Page
-    add_menu_page( 'OneClick WhatsApp Hello Options', 'WhatsApp Hello', 'manage_options', 'whatsapp-hello', 'wa_hello_create_admin_page', plugin_dir_url( dirname( __FILE__ ) ) . '/assets/images/whatsapp-menu.png' );
+    add_menu_page( 'OneClick WP Hello Options', 'OneClick WP Hello', 'manage_options', 'whatsapp-hello', 'wa_hello_create_admin_page', plugin_dir_url( dirname( __FILE__ ) ) . '/assets/images/chat-menu.png' );
 
     // Begin building
     add_action( 'admin_init', 'wa_hello_register_settings' );
@@ -67,7 +67,7 @@ register_deactivation_hook( __FILE__, 'wa_hello_deactivation' );
     // Begin Building the Admin Option
 function wa_hello_create_admin_page( $active_tab = '' ){
 	if( isset( $_GET[ 'tab' ] ) ) {
-	      $active_tab = $_GET[ 'tab' ];
+	      $active_tab = esc_attr($_GET[ 'tab' ]);
 	  } else if( $active_tab == 'button_config' ) {
 	      $active_tab = 'button_config';
 	  } else if( $active_tab == 'floating_button' ) {
@@ -77,15 +77,16 @@ function wa_hello_create_admin_page( $active_tab = '' ){
 	  } else {
 	      $active_tab = 'welcome';
 	  } // end if/else 
+
 ?>
     <div class="wrap OCWAhello_pluginpage_title">
-        <h1><?php _e( 'OneClick WhatsApp Hello', 'oneclick-whatsapp-hello' ); ?></h1>
+        <h1><?php _e( 'OneClick WP Hello', 'oneclick-whatsapp-hello' ); ?></h1>
         <hr>     
         <h2 class="nav-tab-wrapper">
-            <a href="?page=whatsapp-hello&tab=welcome" class="nav-tab <?php echo $active_tab == 'welcome' ? 'nav-tab-active' : ''; ?>"><?php _e( 'Welcome', 'oneclick-whatsapp-hello' ); ?></a>
-            <a href="?page=whatsapp-hello&tab=button_config" class="nav-tab <?php echo $active_tab == 'button_config' ? 'nav-tab-active' : ''; ?>"><?php _e( 'Button & Shortcode', 'oneclick-whatsapp-hello' ); ?></a>
-            <a href="?page=whatsapp-hello&tab=floating_button" class="nav-tab <?php echo $active_tab == 'floating_button' ? 'nav-tab-active' : ''; ?>"><?php _e( 'Floating Button', 'oneclick-whatsapp-hello' ); ?></a>
-            <a href="?page=whatsapp-hello&tab=tutorial_support" class="nav-tab <?php echo $active_tab == 'tutorial_support' ? 'nav-tab-active' : ''; ?>"><?php _e( 'Support', 'oneclick-whatsapp-hello' ); ?></a>
+            <a href="?page=whatsapp-hello&tab=welcome" class="nav-tab <?php echo esc_attr( $active_tab ) == 'welcome' ? 'nav-tab-active' : ''; ?>"><?php _e( 'Welcome', 'oneclick-whatsapp-hello' ); ?></a>
+            <a href="?page=whatsapp-hello&tab=button_config" class="nav-tab <?php echo esc_attr( $active_tab ) == 'button_config' ? 'nav-tab-active' : ''; ?>"><?php _e( 'Button & Shortcode', 'oneclick-whatsapp-hello' ); ?></a>
+            <a href="?page=whatsapp-hello&tab=floating_button" class="nav-tab <?php echo esc_attr( $active_tab ) == 'floating_button' ? 'nav-tab-active' : ''; ?>"><?php _e( 'Floating Button', 'oneclick-whatsapp-hello' ); ?></a>
+            <a href="?page=whatsapp-hello&tab=tutorial_support" class="nav-tab <?php echo esc_attr( $active_tab ) == 'tutorial_support' ? 'nav-tab-active' : ''; ?>"><?php _e( 'Support', 'oneclick-whatsapp-hello' ); ?></a>
         </h2>
          <?php if( $active_tab == 'tutorial_support' ) { ?>
             <!-- Begin creating plugin admin page --> 
@@ -93,10 +94,10 @@ function wa_hello_create_admin_page( $active_tab = '' ){
                     <div class="feature-section one-col wrap about-wrap">
              
                 <div class="about-text">
-                    <h4><?php printf( __( "<strong>OneClick WhatsApp Hello</strong> is Waiting for a Feedback", 'oneclick-whatsapp-hello' )); ?></h>
+                    <h4><?php printf( __( "<strong>OneClick WP Hello</strong> is Waiting for a Feedback", 'oneclick-whatsapp-hello' )); ?></h>
                 </div>
                         <div class="indo-about-description">
-                            <?php printf( __( "<strong> OneClick WhatsApp Hello</strong> is my third plugin and it's open source. I acknowledge that there are still a lot to fix, here and there, that's why I really need your feedback. <br>Let's get in touch and show some love by <a href=\"https://wordpress.org/support/plugin/oneclick-whatsapp-hello/reviews/?rate=5#new-post\" target=\"_blank\"><strong>leaving a review</strong></a>.", 'oneclick-whatsapp-hello' )); ?>
+                            <?php printf( __( "<strong> OneClick WP Hello</strong> is my third plugin and it's open source. I acknowledge that there are still a lot to fix, here and there, that's why I really need your feedback. <br>Let's get in touch and show some love by <a href=\"https://wordpress.org/support/plugin/oneclick-whatsapp-hello/reviews/?rate=5#new-post\" target=\"_blank\"><strong>leaving a review</strong></a>.", 'oneclick-whatsapp-hello' )); ?>
                                 </div>                    
 
         <table class="tg" style="table-layout: fixed; width: 269px">
@@ -365,15 +366,15 @@ function wa_hello_create_admin_page( $active_tab = '' ){
     <div class="wrap">
             <div class="feature-section one-col wrap about-wrap">
     <!-- <div class="wp-badge welcome__logo"></div> --> 
-        <div class="indo-title-text"><h2><?php printf( __( 'Thank you for using <br>OneClick WhatsApp Hello', 'oneclick-whatsapp-hello' )); ?></h2>
-    <img src="<?php echo plugin_dir_url( dirname( __FILE__ ) ) . 'assets/images/oneclick-whatsapp-hello.png'; ?>" />
+        <div class="indo-title-text"><h2><?php printf( __( 'Thank you for using <br>OneClick WP Hello', 'oneclick-whatsapp-hello' )); ?></h2>
+    <img src="<?php echo plugin_dir_url( dirname( __FILE__ ) ) . 'assets/images/oneclick-wp-hello.png'; ?>" />
         </div>
      
         <div class="feature-section one-col about-text">
             <h3><?php printf( __( "Make It Easy for Readers to Reach You!", 'oneclick-whatsapp-hello' )); ?></h3>
         </div>
                 <div class="feature-section one-col indo-about-description">
-        <?php printf( __( "<strong>OneClick WhatsApp Hello</strong> will make it easier for your readers to contact you directly through WhatsApp with a single click using a custom shortcode or a floating button. Get connected with your audience is easier than ever!", 'oneclick-whatsapp-hello' )); ?>                
+        <?php printf( __( "<strong>OneClick WP Hello</strong> will make it easier for your readers to contact you directly through WhatsApp with a single click using a custom shortcode or a floating button. Get connected with your audience is easier than ever!", 'oneclick-whatsapp-hello' )); ?>                
             </div>
     <div class="clear"></div>
         <div class="feature-section one-col">
@@ -389,8 +390,8 @@ function wa_hello_create_admin_page( $active_tab = '' ){
 <!-- iframe -->     <hr>
         <div class="feature-section two-col">
             <div class="col">
-                <img src="<?php echo plugin_dir_url( dirname( __FILE__ ) ) . 'assets/images/simple-whatsapp-button.png'; ?>" />
-                <h3><?php _e( 'Simple WhatsApp Button', 'oneclick-whatsapp-hello' ); ?></h3>
+                <img src="<?php echo plugin_dir_url( dirname( __FILE__ ) ) . 'assets/images/simple-chat-button.png'; ?>" />
+                <h3><?php _e( 'Simple Chat Button', 'oneclick-whatsapp-hello' ); ?></h3>
                 <p><?php _e( 'Show a WhatsApp button anywhere you like using a simple shortcode with custom message. You can also display the button with or without GDPR notice and button text. It\'s yours!', 'oneclick-whatsapp-hello' ); ?></p>
             </div>
             <div class="col">
