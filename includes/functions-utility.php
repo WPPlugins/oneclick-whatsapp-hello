@@ -6,11 +6,11 @@
  *  - ocwahello_url()                    Dynamic tracked URL builder
  *  - ocwahello_admin_footer_text()      Custom admin footer on plugin pages
  *  - ocwahello_donate_button()          Donate button HTML helper
- *  - ocwahello_donate_button_shortcode() [donate] shortcode
+ *  - ocwahello_donate_button_shortcode() [ocwahello-donate] shortcode
  *
  * @package    OneClick_WP_Hello
  * @author     Walter Pinem
- * @link       https://walterpinem.me
+ * @link       https://walterpinem.com
  * @copyright  Copyright (c) 2019–2026, Walter Pinem
  * @license    https://www.gnu.org/licenses/gpl-3.0.html GNU General Public License v3.0
  */
@@ -32,22 +32,31 @@ function ocwahello_target_attr( $target ) {
 	return '';
 }
 
+/**
+ * What a screen reader adds to a link in the admin screens that opens a new tab.
+ *
+ * @return string
+ */
+function ocwahello_new_tab_note() {
+	return '<span class="screen-reader-text"> ' . esc_html__( '(opens in a new tab)', 'oneclick-whatsapp-hello' ) . '</span>';
+}
+
 // ---------------------------------------------------------------------------
 // Dynamic tracked URL builder
 // ---------------------------------------------------------------------------
 
-/**
- * Build a tracked URL by appending contextual query parameters.
- *
- * Appends plugin_name, plugin_version, php_version, wp_version,
- * user_language, and current admin screen to any base URL so that
- * support pages, documentation links, and personal site links carry
- * useful context.
- *
- * @param  string $base_url The destination URL.
- * @return string           Fully escaped URL with tracking parameters.
- */
 if ( ! function_exists( 'ocwahello_url' ) ) {
+	/**
+	 * Build a tracked URL by appending contextual query parameters.
+	 *
+	 * Appends plugin_name, plugin_version, php_version, wp_version,
+	 * user_language, and current admin screen to any base URL so that
+	 * support pages, documentation links, and personal site links carry
+	 * useful context.
+	 *
+	 * @param  string $base_url The destination URL.
+	 * @return string           Fully escaped URL with tracking parameters.
+	 */
 	function ocwahello_url( $base_url ) {
 		$base_url = esc_url_raw( $base_url );
 
@@ -70,7 +79,7 @@ if ( ! function_exists( 'ocwahello_url' ) ) {
 		if ( is_admin() ) {
 			// phpcs:disable WordPress.Security.NonceVerification.Recommended
 			$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
-			$tab  = isset( $_GET['tab'] )  ? sanitize_key( wp_unslash( $_GET['tab'] ) )  : '';
+			$tab  = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
 			// phpcs:enable WordPress.Security.NonceVerification.Recommended
 			if ( $page ) {
 				$screen = $page . ( $tab ? '-' . $tab : '' );
@@ -142,7 +151,7 @@ add_filter( 'admin_footer_text', 'ocwahello_admin_footer_text' );
 
 /**
  * Return the donate button HTML.
- * Used both by the [donate] shortcode and directly in admin tab footers.
+ * Used both by the [ocwahello-donate] shortcode and directly in admin tab footers.
  *
  * @return string HTML output.
  */
@@ -151,12 +160,10 @@ function ocwahello_donate_button() {
 	?>
 	<div class="ocwahello-donate-container">
 		<p>
-			<?php esc_html_e( 'To keep this plugin free, I spent cups of coffee building it. If you love it and find it super helpful, you can always', 'oneclick-whatsapp-hello' ); ?>
+			<?php esc_html_e( 'To keep this plugin free, I spent cups of coffee building it. If you find it helpful, you can buy me one more.', 'oneclick-whatsapp-hello' ); ?>
 		</p>
-		<a href="<?php echo esc_url( 'https://www.paypal.me/WalterPinem' ); ?>" target="_blank" rel="noopener noreferrer">
-			<button type="button" class="ocwahello-donate-button">
-				&#9749; <?php esc_html_e( 'Buy Me a Coffee', 'oneclick-whatsapp-hello' ); ?>
-			</button>
+		<a class="ocwahello-donate-button owh-button-secondary wp-element-button" href="<?php echo esc_url( 'https://www.paypal.me/WalterPinem' ); ?>" target="_blank" rel="noopener noreferrer">
+			&#9749; <?php esc_html_e( 'Buy Me a Coffee', 'oneclick-whatsapp-hello' ); ?>
 		</a>
 	</div>
 	<?php
@@ -164,7 +171,7 @@ function ocwahello_donate_button() {
 }
 
 /**
- * [donate] shortcode — renders the donate button anywhere on the site.
+ * [ocwahello-donate] shortcode — renders the donate button anywhere on the site.
  *
  * @return string HTML output.
  */
@@ -172,8 +179,6 @@ function ocwahello_donate_button_shortcode() {
 	return ocwahello_donate_button();
 }
 add_shortcode( 'ocwahello-donate', 'ocwahello_donate_button_shortcode' );
-// Backward-compatibility alias — the generic [donate] name is deprecated.
-add_shortcode( 'donate', 'ocwahello_donate_button_shortcode' );
 
 /**
  * Render the "Created with ❤️ and ☕…" credit line shared by Welcome and
@@ -207,4 +212,23 @@ function ocwahello_render_credit_line() {
 		?>
 	</p>
 	<?php
+}
+
+/**
+ * The text in the pill of the floating button. As long as the owner keeps the default, it is in the language of the site.
+ *
+ * @return string
+ */
+function ocwahello_pill_text() {
+	$text = OCWAHELLO_Settings::get_instance()->get( 'floating_button_label' );
+	return OCWAHELLO_Settings::DEFAULTS['floating_button_label'] === $text ? __( 'Chat with us', 'oneclick-whatsapp-hello' ) : $text;
+}
+
+/**
+ * Stop unless the user may change the settings. The nonce tells that a form comes from this site; this, who sent it.
+ */
+function ocwahello_check_access() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( esc_html__( 'Insufficient permissions.', 'oneclick-whatsapp-hello' ), '', array( 'response' => 403 ) );
+	}
 }

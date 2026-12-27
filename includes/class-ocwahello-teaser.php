@@ -4,7 +4,7 @@
  *
  * @package    OneClick_WP_Hello
  * @author     Walter Pinem
- * @link       https://walterpinem.me
+ * @link       https://walterpinem.com
  * @copyright  Copyright (c) 2019–2026, Walter Pinem
  * @license    https://www.gnu.org/licenses/gpl-3.0.html GNU General Public License v3.0
  */
@@ -18,11 +18,29 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class OCWAHELLO_Teaser {
 
-	/** @var OCWAHELLO_Settings */
+	/**
+	 * Settings instance.
+	 *
+	 * @var OCWAHELLO_Settings
+	 */
 	private $settings;
 
-	public function __construct( OCWAHELLO_Settings $settings ) {
-		$this->settings = $settings;
+	/**
+	 * Visibility engine instance.
+	 *
+	 * @var OCWAHELLO_Visibility
+	 */
+	private $visibility;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param OCWAHELLO_Settings   $settings   Settings instance.
+	 * @param OCWAHELLO_Visibility $visibility Display rules.
+	 */
+	public function __construct( OCWAHELLO_Settings $settings, OCWAHELLO_Visibility $visibility ) {
+		$this->settings   = $settings;
+		$this->visibility = $visibility;
 		add_action( 'wp_footer', array( $this, 'render' ), 5 );
 	}
 
@@ -32,35 +50,27 @@ class OCWAHELLO_Teaser {
 	 * Logged-in users bypass the cookie check but still respect the trigger.
 	 */
 	public function render() {
-		if ( 'yes' !== $this->settings->get( 'floating_button' ) ) {
-			return;
-		}
-		if ( 'yes' !== $this->settings->get( 'teaser_enable' ) ) {
+		$message = $this->settings->get( 'teaser_message' );
+		if ( 'yes' !== $this->settings->get( 'teaser_enable' ) || '' === $message || ! $this->visibility->should_show_floating() ) {
 			return;
 		}
 
-		$message     = $this->settings->get( 'teaser_message' );
-		$position    = $this->settings->get( 'floating_button_position', 'right' );
-		$typing      = 'yes' === $this->settings->get( 'teaser_typing', '' );
-		$trigger     = $this->settings->get( 'teaser_trigger', 'time' );
-		$delay       = absint( $this->settings->get( 'teaser_delay', 5 ) );
-		$cookie_days = absint( $this->settings->get( 'teaser_cookie_days', 1 ) );
-		$mobile      = 'yes' === $this->settings->get( 'teaser_mobile', 'yes' );
-		$is_logged_in = is_user_logged_in();
+		$position = $this->settings->get( 'floating_button_position', 'right' );
+		$typing   = 'yes' === $this->settings->get( 'teaser_typing', '' );
 
 		$side_class = ( 'left' === $position ) ? 'ocwahello-teaser--left' : 'ocwahello-teaser--right';
 		$side_css   = ( 'left' === $position ) ? 'left:20px;' : 'right:20px;';
 		?>
 		<div class="ocwahello-teaser-wrap <?php echo esc_attr( $side_class ); ?>"
-		     id="ocwahello-teaser"
-		     style="<?php echo esc_attr( $side_css ); ?>"
-		     aria-live="polite"
-		     aria-atomic="true"
-		     hidden>
+			id="ocwahello-teaser"
+			style="<?php echo esc_attr( $side_css ); ?>"
+			aria-live="polite"
+			aria-atomic="true"
+			hidden>
 
 			<button type="button"
-			        class="ocwahello-teaser-close"
-			        aria-label="<?php esc_attr_e( 'Dismiss', 'oneclick-whatsapp-hello' ); ?>">
+					class="ocwahello-teaser-close"
+					aria-label="<?php esc_attr_e( 'Dismiss', 'oneclick-whatsapp-hello' ); ?>">
 				&times;
 			</button>
 
@@ -70,13 +80,9 @@ class OCWAHELLO_Teaser {
 			</div>
 			<?php endif; ?>
 
-			<p class="ocwahello-teaser-message" id="ocwahello-teaser-message" style="display:none">
-				<?php echo esc_html( $message ); ?>
-			</p>
+			<button type="button" class="ocwahello-teaser-message" id="ocwahello-teaser-message" style="display:none"><?php echo esc_html( $message ); ?></button>
 		</div>
 		<?php
-		// Config is output via wp_add_inline_script('ocwahello-teaser', ..., 'before')
-		// in whatsapp-hello.php, so it is guaranteed to be defined before the
-		// JS IIFE runs. No inline script needed here.
+		// The settings for the script are printed in wp_head by whatsapp-hello.php.
 	}
 }

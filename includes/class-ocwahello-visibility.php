@@ -18,7 +18,7 @@
  *
  * @package    OneClick_WP_Hello
  * @author     Walter Pinem
- * @link       https://walterpinem.me
+ * @link       https://walterpinem.com
  * @copyright  Copyright (c) 2019–2026, Walter Pinem
  * @license    https://www.gnu.org/licenses/gpl-3.0.html GNU General Public License v3.0
  */
@@ -35,7 +35,11 @@ class OCWAHELLO_Visibility {
 	/** Meta key for per-post override. */
 	const META_KEY = '_ocwahello_floating_override';
 
-	/** @var OCWAHELLO_Settings */
+	/**
+	 * Settings instance.
+	 *
+	 * @var OCWAHELLO_Settings
+	 */
 	private $settings;
 
 	/**
@@ -48,7 +52,7 @@ class OCWAHELLO_Visibility {
 
 		// Register meta box on post/page edit screens.
 		add_action( 'add_meta_boxes', array( $this, 'register_meta_box' ) );
-		add_action( 'save_post',      array( $this, 'save_meta_box' ), 10, 2 );
+		add_action( 'save_post', array( $this, 'save_meta_box' ), 10, 2 );
 	}
 
 	// -----------------------------------------------------------------------
@@ -56,22 +60,21 @@ class OCWAHELLO_Visibility {
 	// -----------------------------------------------------------------------
 
 	/**
-	 * Should the floating button be shown on the current page?
+	 * Should the floating button be shown on the current page? The teaser follows the same answer.
 	 *
 	 * @return bool
 	 */
 	public function should_show_floating() {
-		// 1. Per-post meta override takes highest priority.
-		$override = $this->get_post_override();
-		if ( 'show' === $override ) {
-			return true;
+		if ( 'yes' !== $this->settings->get( 'floating_button' ) ) {
+			return false;
 		}
-		if ( 'hide' === $override ) {
+		if ( '' === ocwahello_sanitize_phone_number( $this->settings->get( 'whatsapp_number' ) ) && ! OCWAHELLO_Agents::get_active() ) {
 			return false;
 		}
 
-		// 2. Evaluate global display rules.
-		return $this->evaluate_display_rules();
+		// Per-post choice takes priority over the display rules.
+		$override = $this->get_post_override();
+		return '' !== $override ? 'show' === $override : $this->evaluate_display_rules();
 	}
 
 	// -----------------------------------------------------------------------
@@ -84,62 +87,37 @@ class OCWAHELLO_Visibility {
 	 * @return bool
 	 */
 	private function evaluate_display_rules() {
-		$mode = $this->settings->get( 'display_mode' ); // 'everywhere', 'include', 'exclude'
-
-		// 'everywhere' — show on all pages (default, preserves legacy behaviour).
-		if ( '' === $mode || 'everywhere' === $mode ) {
-			return true;
-		}
-
-		$show = $this->matches_rules();
-
-		if ( 'include' === $mode ) {
-			return $show;
-		}
-
-		if ( 'exclude' === $mode ) {
-			return ! $show;
-		}
-
-		return true;
-	}
-
-	/**
-	 * Check whether the current page matches any of the configured rules.
-	 *
-	 * @return bool
-	 */
-	private function matches_rules() {
-		// Homepage.
+		// These two switches mean the same in every mode: on shows, off hides.
 		if ( is_front_page() || is_home() ) {
 			return 'yes' === $this->settings->get( 'display_on_homepage' );
 		}
-
-		// Archive pages.
 		if ( is_archive() || is_search() ) {
 			return 'yes' === $this->settings->get( 'display_on_archives' );
 		}
 
-		// Singular content.
-		if ( is_singular() ) {
-			$post_id = get_the_ID();
+		$mode = $this->settings->get( 'display_mode' );
+		if ( 'include' === $mode ) {
+			return $this->is_chosen();
+		}
+		return 'exclude' !== $mode || ! $this->is_chosen();
+	}
 
-			// Specific ID list check.
-			$id_list = $this->get_id_list( 'display_specific_ids' );
-			if ( ! empty( $id_list ) && in_array( $post_id, $id_list, true ) ) {
-				return true;
-			}
-
-			// Post type check.
-			$allowed_types = $this->settings->get( 'display_post_types' );
-			if ( is_array( $allowed_types ) && ! empty( $allowed_types ) ) {
-				return in_array( get_post_type(), $allowed_types, true );
-			}
-
+	/**
+	 * Is the current post or page among the chosen IDs or types? Choosing nothing chooses all of them.
+	 *
+	 * @return bool
+	 */
+	private function is_chosen() {
+		if ( ! is_singular() ) {
+			return false;
+		}
+		$id    = get_queried_object_id();
+		$ids   = $this->get_id_list( 'display_specific_ids' );
+		$types = (array) $this->settings->get( 'display_post_types' );
+		if ( ! $ids && ! $types ) {
 			return true;
 		}
-
-		return false;
+		return in_array( $id, $ids, true ) || in_array( get_post_type( $id ), $types, true );
 	}
 
 	/**
@@ -162,19 +140,25 @@ class OCWAHELLO_Visibility {
 	// -----------------------------------------------------------------------
 
 	/**
+	 * ID of the post or page the visitor is on. The page of posts and the shop page count too.
+	 *
+	 * @return int 0 on other lists.
+	 */
+	public static function current_post_id() {
+		if ( function_exists( 'is_shop' ) && is_shop() ) {
+			return max( 0, wc_get_page_id( 'shop' ) );
+		}
+		return is_singular() || is_home() ? get_queried_object_id() : 0;
+	}
+
+	/**
 	 * Return the per-post floating button override for the current post.
 	 *
 	 * @return string 'show', 'hide', or '' (use global setting).
 	 */
 	private function get_post_override() {
-		if ( ! is_singular() ) {
-			return '';
-		}
-		$post_id = get_the_ID();
-		if ( ! $post_id ) {
-			return '';
-		}
-		$value = get_post_meta( $post_id, self::META_KEY, true );
+		$id    = self::current_post_id();
+		$value = $id ? get_post_meta( $id, self::META_KEY, true ) : '';
 		if ( in_array( $value, array( 'show', 'hide' ), true ) ) {
 			return $value;
 		}
@@ -210,11 +194,11 @@ class OCWAHELLO_Visibility {
 			$current = '';
 		}
 		$options = array(
-			''     => esc_html__( 'Use global setting', 'oneclick-whatsapp-hello' ),
-			'show' => esc_html__( 'Always show floating button', 'oneclick-whatsapp-hello' ),
-			'hide' => esc_html__( 'Always hide floating button', 'oneclick-whatsapp-hello' ),
+			''     => __( 'Use global setting', 'oneclick-whatsapp-hello' ),
+			'show' => __( 'Always show floating button', 'oneclick-whatsapp-hello' ),
+			'hide' => __( 'Always hide floating button', 'oneclick-whatsapp-hello' ),
 		);
-		echo '<p style="margin-top:0"><strong>' . esc_html__( 'Floating Button Override', 'oneclick-whatsapp-hello' ) . '</strong></p>';
+		echo '<p style="margin-top:0"><label for="' . esc_attr( self::META_KEY ) . '"><strong>' . esc_html__( 'Floating Button Override', 'oneclick-whatsapp-hello' ) . '</strong></label></p>';
 		echo '<select name="' . esc_attr( self::META_KEY ) . '" id="' . esc_attr( self::META_KEY ) . '" style="width:100%">';
 		foreach ( $options as $val => $label ) {
 			printf(
@@ -237,7 +221,7 @@ class OCWAHELLO_Visibility {
 	public function save_meta_box( $post_id, $post ) {
 		// Verify nonce.
 		if ( ! isset( $_POST['ocwahello_visibility_nonce'] ) ||
-		     ! wp_verify_nonce( sanitize_key( $_POST['ocwahello_visibility_nonce'] ), 'ocwahello_visibility_meta' ) ) {
+			! wp_verify_nonce( sanitize_key( $_POST['ocwahello_visibility_nonce'] ), 'ocwahello_visibility_meta' ) ) {
 			return;
 		}
 
